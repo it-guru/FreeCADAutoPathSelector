@@ -65,10 +65,12 @@ def _ensure_partdesign_toolbar(cmd_name, toolbar_name):
     # Configure custom toolbar in PartDesign user workbench parameters if absent
     wb_grp = App.ParamGet("User parameter:BaseApp/Workbench/PartDesignWorkbench/Toolbar")
     tb_grp = wb_grp.GetGroup(toolbar_name)
-    if not tb_grp.HasKey("Name"):
+    existing_keys = {k for k, _ in tb_grp.GetStrings()}
+    if "Name" not in existing_keys:
         tb_grp.SetString("Name", toolbar_name)
-    if not tb_grp.HasKey(cmd_name):
+    if cmd_name not in existing_keys:
         tb_grp.SetString(cmd_name, "FreeCAD")
+
 
 
 def _attach_toolbar_live(cmd_name, toolbar_name):

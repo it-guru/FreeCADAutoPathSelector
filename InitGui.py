@@ -7,7 +7,7 @@ try:
 except ImportError:
     from PySide2 import QtCore, QtWidgets
 
-import edge_loop_selector
+import AutoPathSelector
 
 
 CMD_NAME = "AutoPathSelector_SelectChain"
@@ -36,7 +36,7 @@ class SelectConnectedChainCommand:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        edge_loop_selector.select_connected_loop()
+        AutoPathSelector.select_connected_loop()
 
 
 def _ensure_shortcut(cmd_name, shortcut):

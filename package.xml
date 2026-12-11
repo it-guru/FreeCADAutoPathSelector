@@ -12,7 +12,7 @@
   </workbenches>
   <content>
     <macro>
-      <name>AutoPathSelektor3Dview.FCMacro</name>
+      <name>AutoPathSelector.FCMacro</name>
     </macro>
   </content>
 </package>

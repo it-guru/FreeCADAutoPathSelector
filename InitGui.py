@@ -33,19 +33,17 @@ def _icon_path():
     return os.path.join(_package_dir(), "resources", "AutoPathSelektor3Dview.svg")
 
 
-def _package_dir():
-    return os.path.dirname(os.path.abspath(__file__))
-
-
 def _load_selector_module():
     mod_path = os.path.join(_package_dir(), "AutoPathSelector.py")
     spec = importlib.util.spec_from_file_location("auto_path_selector_logic", mod_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load module from {mod_path}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-_macro_mod = _load_macro_module()
+_selector_mod = _load_selector_module()
 
 
 class SelectConnectedChainCommand:
@@ -61,16 +59,18 @@ class SelectConnectedChainCommand:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        _macro_mod.select_connected_loop()
+        _selector_mod.select_connected_loop()
 
 
 def _ensure_shortcut(cmd_name, shortcut):
+    # Only set shortcut if no custom shortcut is already configured
     grp = App.ParamGet("User parameter:BaseApp/Preferences/Shortcut")
     if not grp.GetString(cmd_name, ""):
         grp.SetString(cmd_name, shortcut)
 
 
 def _ensure_partdesign_toolbar(cmd_name, toolbar_name):
+    # Create custom toolbar entry under PartDesign if not yet defined
     wb_grp = App.ParamGet("User parameter:BaseApp/Workbench/PartDesignWorkbench/Toolbar")
     tb_grp = wb_grp.GetGroup(toolbar_name)
     existing_keys = set(tb_grp.GetStrings())

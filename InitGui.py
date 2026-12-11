@@ -1,14 +1,13 @@
+import importlib.util
 import os
 import sys
 import FreeCAD as App
 import FreeCADGui as Gui
 
 try:
-    from PySide6 import QtCore, QtWidgets
+    from PySide6 import QtCore, QtGui, QtWidgets
 except ImportError:
-    from PySide2 import QtCore, QtWidgets
-
-import AutoPathSelector
+    from PySide2 import QtCore, QtGui, QtWidgets
 
 
 CMD_NAME = "AutoPathSelector_SelectChain"
@@ -26,13 +25,23 @@ def log_term(msg):
         pass
 
 
-
 def _package_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
 def _icon_path():
     return os.path.join(_package_dir(), "resources", "AutoPathSelektor3Dview.svg")
+
+
+def _load_macro_module():
+    macro_path = os.path.join(_package_dir(), "AutoPathSelector.FCMacro")
+    spec = importlib.util.spec_from_file_location("auto_path_selector_macro", macro_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_macro_mod = _load_macro_module()
 
 
 class SelectConnectedChainCommand:
@@ -48,20 +57,16 @@ class SelectConnectedChainCommand:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        AutoPathSelector.select_connected_loop()
+        _macro_mod.select_connected_loop()
 
 
 def _ensure_shortcut(cmd_name, shortcut):
-    # Only set shortcut if no custom shortcut is already configured for this command
     grp = App.ParamGet("User parameter:BaseApp/Preferences/Shortcut")
-    if not grp.HasGroup(cmd_name):
-        pass
-    existing = grp.GetString(cmd_name, "")
-    if not existing:
+    if not grp.GetString(cmd_name, ""):
         grp.SetString(cmd_name, shortcut)
 
+
 def _ensure_partdesign_toolbar(cmd_name, toolbar_name):
-    # Configure custom toolbar in PartDesign user workbench parameters if absent
     wb_grp = App.ParamGet("User parameter:BaseApp/Workbench/PartDesignWorkbench/Toolbar")
     tb_grp = wb_grp.GetGroup(toolbar_name)
     existing_keys = set(tb_grp.GetStrings())
@@ -72,17 +77,9 @@ def _ensure_partdesign_toolbar(cmd_name, toolbar_name):
 
 
 def _find_command_action(mw, cmd_name):
-    for act in mw.findChildren(QtWidgets.QAction):
+    for act in mw.findChildren(QtGui.QAction):
         if act.objectName() == cmd_name or act.data() == cmd_name:
             return act
-    # Fallback: match by MenuText if objectName/data is not set
-    cmd_obj = Gui.Command.get(cmd_name)
-    if cmd_obj is not None:
-        menu_text = getattr(cmd_obj, "getMenuText", lambda: "")()
-        if menu_text:
-            for act in mw.findChildren(QtWidgets.QAction):
-                if act.text().replace("&", "") == menu_text:
-                    return act
     return None
 
 
@@ -102,7 +99,7 @@ def _attach_toolbar_live(cmd_name, toolbar_name):
         tb.addAction(action)
 
 
-log_term("Hello")
+log_term("InitGui loaded")
 Gui.addCommand(CMD_NAME, SelectConnectedChainCommand())
 _ensure_shortcut(CMD_NAME, DEFAULT_SHORTCUT)
 _ensure_partdesign_toolbar(CMD_NAME, TOOLBAR_NAME)

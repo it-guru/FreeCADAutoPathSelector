@@ -71,6 +71,19 @@ def _ensure_partdesign_toolbar(cmd_name, toolbar_name):
     if cmd_name not in existing_keys:
         tb_grp.SetString(cmd_name, "FreeCAD")
 
+def _find_command_action(mw, cmd_name):
+    for act in mw.findChildren(QtWidgets.QAction):
+        if act.objectName() == cmd_name or act.data() == cmd_name:
+            return act
+    # Fallback: match by MenuText if objectName/data is not set
+    cmd_obj = Gui.Command.get(cmd_name)
+    if cmd_obj is not None:
+        menu_text = getattr(cmd_obj, "getMenuText", lambda: "")()
+        if menu_text:
+            for act in mw.findChildren(QtWidgets.QAction):
+                if act.text().replace("&", "") == menu_text:
+                    return act
+    return None
 
 
 def _attach_toolbar_live(cmd_name, toolbar_name):
@@ -84,9 +97,10 @@ def _attach_toolbar_live(cmd_name, toolbar_name):
         tb.setObjectName(toolbar_name)
         tb.setWindowTitle(toolbar_name)
 
-    action = Gui.Command.get(cmd_name).action() if Gui.Command.get(cmd_name) else None
+    action = _find_command_action(mw, cmd_name)
     if action is not None and action not in tb.actions():
         tb.addAction(action)
+
 
 log_term("Hello")
 Gui.addCommand(CMD_NAME, SelectConnectedChainCommand())

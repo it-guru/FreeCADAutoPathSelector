@@ -33,9 +33,13 @@ def _icon_path():
     return os.path.join(_package_dir(), "resources", "AutoPathSelektor3Dview.svg")
 
 
-def _load_macro_module():
-    macro_path = os.path.join(_package_dir(), "AutoPathSelector.FCMacro")
-    spec = importlib.util.spec_from_file_location("auto_path_selector_macro", macro_path)
+def _package_dir():
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def _load_selector_module():
+    mod_path = os.path.join(_package_dir(), "AutoPathSelector.py")
+    spec = importlib.util.spec_from_file_location("auto_path_selector_logic", mod_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

@@ -60,16 +60,16 @@ def _ensure_shortcut(cmd_name, shortcut):
     if not existing:
         grp.SetString(cmd_name, shortcut)
 
-
 def _ensure_partdesign_toolbar(cmd_name, toolbar_name):
     # Configure custom toolbar in PartDesign user workbench parameters if absent
     wb_grp = App.ParamGet("User parameter:BaseApp/Workbench/PartDesignWorkbench/Toolbar")
     tb_grp = wb_grp.GetGroup(toolbar_name)
-    existing_keys = {k for k, _ in tb_grp.GetStrings()}
+    existing_keys = set(tb_grp.GetStrings())
     if "Name" not in existing_keys:
         tb_grp.SetString("Name", toolbar_name)
     if cmd_name not in existing_keys:
         tb_grp.SetString(cmd_name, "FreeCAD")
+
 
 def _find_command_action(mw, cmd_name):
     for act in mw.findChildren(QtWidgets.QAction):

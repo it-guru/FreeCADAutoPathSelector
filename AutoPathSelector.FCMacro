@@ -156,3 +156,11 @@ def select_connected_loop():
 
         Gui.updateGui()
 
+
+def main():
+    select_connected_loop()
+
+
+if __name__ == "__main__":
+    main()
+

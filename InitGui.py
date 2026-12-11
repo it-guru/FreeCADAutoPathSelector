@@ -1,4 +1,5 @@
 import os
+import sys
 import FreeCAD as App
 import FreeCADGui as Gui
 
@@ -13,6 +14,17 @@ import AutoPathSelector
 CMD_NAME = "AutoPathSelector_SelectChain"
 TOOLBAR_NAME = "custom1"
 DEFAULT_SHORTCUT = "Alt+A"
+
+
+def log_term(msg):
+    text = f"[AutoPathSelector] {msg}\n"
+    App.Console.PrintMessage(text)
+    try:
+        sys.stdout.write(text)
+        sys.stdout.flush()
+    except Exception:
+        pass
+
 
 
 def _package_dir():
@@ -74,7 +86,7 @@ def _attach_toolbar_live(cmd_name, toolbar_name):
     if action is not None and action not in tb.actions():
         tb.addAction(action)
 
-
+log_term("Hello")
 Gui.addCommand(CMD_NAME, SelectConnectedChainCommand())
 _ensure_shortcut(CMD_NAME, DEFAULT_SHORTCUT)
 _ensure_partdesign_toolbar(CMD_NAME, TOOLBAR_NAME)

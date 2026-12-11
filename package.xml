@@ -10,5 +10,10 @@
       <name>PartDesign</name>
     </workbench>
   </workbenches>
+  <content>
+    <macro>
+      <name>AutoPathSelector.FCMacro</name>
+    </macro>
+  </content>
 </package>
 
